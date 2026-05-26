@@ -5,9 +5,9 @@ import './styles.css';
 import Footer from './Footer';
 import { TypeAnimation } from 'react-type-animation';
 
-const EMAILJS_SERVICE_ID  = 'service_0ohyycb';
-const EMAILJS_TEMPLATE_ID = 'template_0v7u4r8';
-const EMAILJS_PUBLIC_KEY  = 'TInXkn9D4lftKds5g';
+const EMAILJS_SERVICE_ID  = 'service_bny0epg';
+const EMAILJS_TEMPLATE_ID = 'template_j073a8p';
+const EMAILJS_PUBLIC_KEY  = 'RTiBCzl0WC4rJKg_y';
 
 const INITIAL = { name: '', email: '', phone: '' };
 
