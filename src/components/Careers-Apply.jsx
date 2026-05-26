@@ -123,7 +123,7 @@ export default function CareersApply() {
 
             <div className="cap-contact-note">
               <span>Questions?</span>
-              <a href="mailto:okinclusion@shaw.ca">okinclusion@shaw.ca</a>
+              <a href="mailto:pc2@okinclusion.ca">pc2@okinclusion.ca</a>
             </div>
 
             <Link to="/employment" className="cap-back-link">
