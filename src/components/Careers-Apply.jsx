@@ -236,7 +236,7 @@ export default function CareersApply() {
                       {file ? file.name : 'Choose your resume to attach'}
                     </span>
                     <input
-                      id="file" name="file" type="file"
+                      id="file" name="resume" type="file"
                       className="cap-file-input"
                       accept=".pdf,.doc,.docx"
                       onChange={handleFile}
