@@ -41,7 +41,7 @@ export default function HomeShareApplication() {
     setTouched({
       name: true,
       email: true,
-      message: true
+      phone: true
     });
 
     if (!isValid || !captchaToken || status === 'sending') return;
