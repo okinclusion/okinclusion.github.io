@@ -22,7 +22,7 @@ export default function CareersApply() {
   const [status, setStatus]   = useState('idle');
   const [touched, setTouched] = useState({});
   const captchaRef = useRef(null);
-const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaToken, setCaptchaToken] = useState(null);
 
   const handleChange = e => {
     const { name, value } = e.target;
