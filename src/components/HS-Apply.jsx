@@ -254,7 +254,7 @@ export default function HomeShareApplication() {
                     </a>.
                   </div>
                 )}
-                <div className="con-field">
+                <div className="hsa-field">
                   <ReCAPTCHA
                     ref={captchaRef}
                     sitekey={RECAPTCHA_SITE_KEY}
