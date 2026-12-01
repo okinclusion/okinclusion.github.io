@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import emailjs from '@emailjs/browser';
+import ReCAPTCHA from 'react-google-recaptcha';
 import '../App.css';
 import './styles.css';
 import Footer from './Footer';
@@ -8,6 +9,7 @@ import { TypeAnimation } from 'react-type-animation';
 const EMAILJS_SERVICE_ID  = 'service_bny0epg';
 const EMAILJS_TEMPLATE_ID = 'template_j073a8p';
 const EMAILJS_PUBLIC_KEY  = 'RTiBCzl0WC4rJKg_y';
+const RECAPTCHA_SITE_KEY = '6LeC_jsuAAAAAO1I-fFsA3khVr8pk1F98kkqxGxe';
 
 const INITIAL = { name: '', email: '', phone: '' };
 
@@ -17,6 +19,8 @@ export default function HomeShareApplication() {
   const [file, setFile]       = useState(null);
   const [status, setStatus]   = useState('idle'); // idle | sending | success | error
   const [touched, setTouched] = useState({});
+  const captchaRef = useRef(null);
+  const [captchaToken, setCaptchaToken] = useState(null);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -33,10 +37,17 @@ export default function HomeShareApplication() {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    setTouched({ name: true, email: true, phone: true });
-    if (!isValid) return;
+
+    setTouched({
+      name: true,
+      email: true,
+      message: true
+    });
+
+    if (!isValid || !captchaToken || status === 'sending') return;
 
     setStatus('sending');
+
     try {
       await emailjs.sendForm(
         EMAILJS_SERVICE_ID,
@@ -44,12 +55,17 @@ export default function HomeShareApplication() {
         formRef.current,
         EMAILJS_PUBLIC_KEY
       );
+
       setStatus('success');
       setFields(INITIAL);
-      setFile(null);
+      setTouched({});
+
     } catch (err) {
       console.error('EmailJS error:', err);
       setStatus('error');
+    } finally {
+      captchaRef.current?.reset();
+      setCaptchaToken(null);
     }
   };
 
@@ -238,13 +254,21 @@ export default function HomeShareApplication() {
                     </a>.
                   </div>
                 )}
-
+                <div className="con-field">
+                  <ReCAPTCHA
+                    ref={captchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={setCaptchaToken}
+                    onExpired={() => setCaptchaToken(null)}
+                    onErrored={() => setCaptchaToken(null)}
+                  />
+                </div>
                 <button
                   type="submit"
                   className={`hsa-btn hsa-btn--primary hsa-btn--full${
                     status === 'sending' ? ' hsa-btn--loading' : ''
                   }`}
-                  disabled={status === 'sending'}
+                  disabled={status === 'sending' || !captchaToken}
                 >
                   {status === 'sending' ? (
                     <span className="hsa-spinner" />

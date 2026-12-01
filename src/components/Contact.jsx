@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import emailjs from '@emailjs/browser';
+import ReCAPTCHA from 'react-google-recaptcha';
 import '../App.css';
 import './styles.css';
 import Footer from './Footer';
@@ -8,6 +9,7 @@ import { TypeAnimation } from 'react-type-animation';
 const EMAILJS_SERVICE_ID  = 'service_0ohyycb';
 const EMAILJS_TEMPLATE_ID = 'YOUR_CONTACT_TEMPLATE_ID'; // ← update this
 const EMAILJS_PUBLIC_KEY  = 'TInXkn9D4lftKds5g';
+const RECAPTCHA_SITE_KEY = '6LeC_jsuAAAAAO1I-fFsA3khVr8pk1F98kkqxGxe';
 
 const INITIAL = { name: '', email: '', message: '' };
 
@@ -23,6 +25,8 @@ export default function Contact() {
   const [fields, setFields]   = useState(INITIAL);
   const [status, setStatus]   = useState('idle');
   const [touched, setTouched] = useState({});
+  const captchaRef = useRef(null);
+  const [captchaToken, setCaptchaToken] = useState(null);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -36,10 +40,17 @@ export default function Contact() {
 
   const handleSubmit = async e => {
     e.preventDefault();
-    setTouched({ name: true, email: true, message: true });
-    if (!isValid) return;
+
+    setTouched({
+      name: true,
+      email: true,
+      message: true
+    });
+
+    if (!isValid || !captchaToken || status === 'sending') return;
 
     setStatus('sending');
+
     try {
       await emailjs.sendForm(
         EMAILJS_SERVICE_ID,
@@ -47,11 +58,17 @@ export default function Contact() {
         formRef.current,
         EMAILJS_PUBLIC_KEY
       );
+
       setStatus('success');
       setFields(INITIAL);
+      setTouched({});
+
     } catch (err) {
       console.error('EmailJS error:', err);
       setStatus('error');
+    } finally {
+      captchaRef.current?.reset();
+      setCaptchaToken(null);
     }
   };
 
@@ -189,11 +206,19 @@ export default function Contact() {
                     <a href="mailto:pc2@okinclusion.ca">pc2@okinclusion.ca</a>.
                   </div>
                 )}
-
+                <div className="con-field">
+                  <ReCAPTCHA
+                    ref={captchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={setCaptchaToken}
+                    onExpired={() => setCaptchaToken(null)}
+                    onErrored={() => setCaptchaToken(null)}
+                  />
+                </div>
                 <button
                   type="submit"
                   className={`con-btn con-btn--primary con-btn--full${status === 'sending' ? ' con-btn--loading' : ''}`}
-                  disabled={status === 'sending'}
+                  disabled={status === 'sending' || !captchaToken}
                 >
                   {status === 'sending' ? <span className="con-spinner" /> : 'Send Message'}
                 </button>
