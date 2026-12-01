@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import emailjs from '@emailjs/browser';
+import ReCAPTCHA from 'react-google-recaptcha';
 import { Link } from 'react-router-dom';
 import '../App.css';
 import './styles.css';
@@ -10,6 +11,8 @@ const EMAILJS_SERVICE_ID  = 'service_7gf2c0h';
 const EMAILJS_TEMPLATE_ID = 'template_524vywl';
 const EMAILJS_PUBLIC_KEY  = 'RTiBCzl0WC4rJKg_y';
 
+const RECAPTCHA_SITE_KEY = '6LeC_jsuAAAAAO1I-fFsA3khVr8pk1F98kkqxGxe';
+
 const INITIAL = { name: '', email: '', phone: '', message: '' };
 
 export default function CareersApply() {
@@ -18,6 +21,8 @@ export default function CareersApply() {
   const [file, setFile]       = useState(null);
   const [status, setStatus]   = useState('idle');
   const [touched, setTouched] = useState({});
+  const captchaRef = useRef(null);
+const [captchaToken, setCaptchaToken] = useState(null);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -39,26 +44,40 @@ export default function CareersApply() {
     file !== null;
 
   const handleSubmit = async e => {
-    e.preventDefault();
-    setTouched({ name: true, email: true, phone: true, file: true });
-    if (!isValid) return;
+  e.preventDefault();
 
-    setStatus('sending');
-    try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        EMAILJS_PUBLIC_KEY
-      );
-      setStatus('success');
-      setFields(INITIAL);
-      setFile(null);
-    } catch (err) {
-      console.error('EmailJS error:', err);
-      setStatus('error');
-    }
-  };
+  setTouched({
+    name: true,
+    email: true,
+    phone: true,
+    file: true
+  });
+
+  if (!isValid || !captchaToken || status === 'sending') return;
+
+  setStatus('sending');
+
+  try {
+    await emailjs.sendForm(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      formRef.current,
+      EMAILJS_PUBLIC_KEY
+    );
+
+    setStatus('success');
+    setFields(INITIAL);
+    setFile(null);
+    setTouched({});
+
+  } catch (err) {
+    console.error('EmailJS error:', err);
+    setStatus('error');
+  } finally {
+    captchaRef.current?.reset();
+    setCaptchaToken(null);
+  }
+};
 
   const fieldError = name => touched[name] && !fields[name].trim();
   const fileError  = touched.file && !file;
@@ -254,13 +273,21 @@ export default function CareersApply() {
                     <a href="mailto:okinclusion@shaw.ca">okinclusion@shaw.ca</a>.
                   </div>
                 )}
-
+                <div className="cap-field">
+                  <ReCAPTCHA
+                    ref={captchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={setCaptchaToken}
+                    onExpired={() => setCaptchaToken(null)}
+                    onErrored={() => setCaptchaToken(null)}
+                  />
+                </div>
                 <button
                   type="submit"
                   className={`cap-btn cap-btn--primary cap-btn--full${
                     status === 'sending' ? ' cap-btn--loading' : ''
                   }`}
-                  disabled={status === 'sending'}
+                  disabled={status === 'sending' || !captchaToken}
                 >
                   {status === 'sending' ? (
                     <span className="cap-spinner" />
