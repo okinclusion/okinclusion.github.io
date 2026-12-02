@@ -11,6 +11,7 @@ import michelleY   from '../images/StaffPhotos/MichelleYoung.jpeg';
 import kobeImg     from '../images/StaffPhotos/KobeHutchinson.jpg';
 import bethImg     from '../images/StaffPhotos/BethRoth.JPG';
 import sierraImg   from '../images/StaffPhotos/SierraWilliams.jpg';
+import chelseaImg  from '../images/StaffPhotos/ChelseaConroy.jpeg';
 import comingSoon  from '../images/comingsoon.png';
 
 const team = [
@@ -51,10 +52,10 @@ const team = [
     src:   bethImg,
   },
   {
-    name:  'Andrea Scarfo',
+    name:  'Chelsea Conroy',
     role:  'Employment Specialist / Job Developer',
     email: 's.emp@okinclusion.ca',
-    src:   comingSoon,
+    src:   chelseaImg,
   },
   {
     name:  'Sierra Williams',
